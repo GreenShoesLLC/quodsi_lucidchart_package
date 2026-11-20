@@ -141,7 +141,12 @@ export class ModelDefinitionPageBuilder {
             for (const [blockId, block] of page.allBlocks) {
                 const typeInfo = this.storageAdapter.getElementType(block);
                 if (!typeInfo) {
-                    log.warn(`No type info found for block ${blockId}`);
+                    // An unmapped block (a title, a text box, a plain shape) is
+                    // ordinary diagram content, not a fault. This loop runs on
+                    // every rebuild, so a warning here fired once per plain
+                    // block per message from the panel and filled Lucid's
+                    // developer-portal error report (2026-11, ~80% of it).
+                    log.trace(`Skipping block ${blockId}: no Quodsi type`);
                     continue;
                 }
                 blocksByType.get(typeInfo.type)?.push(block);
