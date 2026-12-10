@@ -61,6 +61,7 @@ const MODEL_ROOT_KEYS = [
   'arrivalPatterns',
   'arrivalSchedules',
   'workSchedules',
+  'events',
 ] as const;
 
 /**
@@ -496,6 +497,7 @@ export async function drawModelInPage(
       arrivalPatterns: () => storage.getArrivalPatterns(page),
       arrivalSchedules: () => storage.getArrivalSchedules(page),
       workSchedules: () => storage.getWorkSchedules(page),
+      events: () => storage.getEvents(page),
     };
     const rootPatch: Record<string, unknown> = {};
     for (const key of MODEL_ROOT_KEYS) {

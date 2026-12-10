@@ -10,6 +10,7 @@ import {
     ArrivalPattern,
     ArrivalSchedule,
     WorkSchedule,
+    ModelEvent,
     SeasonMode,
     UnitlessSample,
     SwimLaneQuodsiData,
@@ -200,6 +201,7 @@ export class ModelDefinitionPageBuilder {
             // resource/activity passes is incidental -- the link is an id on
             // the target, resolved by validation, not by construction here.
             this.loadWorkSchedules(page, modelDefinition);
+            this.loadEvents(page, modelDefinition);
 
             // Process all lines (connectors)
             log.trace(`Processing ${page.allLines.size} lines`);
@@ -569,6 +571,26 @@ export class ModelDefinitionPageBuilder {
      * which is what keeps a stray stored key off the engine's
      * `extra="forbid"` parser.
      */
+    /**
+     * Loads the page's named events (spec 2026-12-10 named-model-events
+     * part 2, step 7). The timer is passed by reference from the parsed
+     * JSON: `ModelEvent.toJSON()` rebuilds it key by key on the way out. A
+     * record with no id is skipped, since no step could name it.
+     */
+    private loadEvents(page: PageProxy, modelDefinition: ModelDefinition): void {
+        for (const serialized of this.storageAdapter.getEvents(page)) {
+            try {
+                if (!serialized || typeof serialized.id !== 'string' || serialized.id === '') continue;
+                const timer = serialized.timer && typeof serialized.timer === 'object'
+                    ? (serialized.timer as unknown as ModelEvent['timer'])
+                    : undefined;
+                modelDefinition.events.add(new ModelEvent(serialized.id, serialized.name ?? '', timer));
+            } catch (error) {
+                log.error(`Error deserializing event: ${error}`);
+            }
+        }
+    }
+
     private loadWorkSchedules(page: PageProxy, modelDefinition: ModelDefinition): void {
         log.trace('Loading work schedules from storage');
 

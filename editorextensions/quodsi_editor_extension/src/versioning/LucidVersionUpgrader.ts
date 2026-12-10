@@ -65,6 +65,10 @@ export class LucidVersionUpgrader extends BaseVersionUpgrader {
     // document over. Add the segment when a real transform exists (and mind
     // the slice bounds -- the resources segment is currently last).
     private static readonly WORK_SCHEDULES_KEY = 'q_work_schedules';
+    // Mirrors StorageAdapter.EVENTS_KEY (named model events, spec 2026-12-10).
+    // Backed up and restored, and not upgraded, for the reasons given for the
+    // work schedules above: the list was born in the clean era.
+    private static readonly EVENTS_KEY = 'q_events';
 
     private preflightChecker: LucidPreflightChecker;
     private backupData: Map<string, ShapeDataBackup>;
@@ -75,6 +79,7 @@ export class LucidVersionUpgrader extends BaseVersionUpgrader {
     private arrivalSchedulesBackup: { existed: boolean; data?: string } = { existed: false };
     private resourcesBackup: { existed: boolean; data?: string } = { existed: false };
     private workSchedulesBackup: { existed: boolean; data?: string } = { existed: false };
+    private eventsBackup: { existed: boolean; data?: string } = { existed: false };
 
     constructor(currentVersion: string, options?: UpgradeOptions) {
         super(currentVersion, options);
@@ -161,6 +166,12 @@ export class LucidVersionUpgrader extends BaseVersionUpgrader {
         const workSchedulesData = page.shapeData.get(LucidVersionUpgrader.WORK_SCHEDULES_KEY);
         this.workSchedulesBackup = typeof workSchedulesData === 'string'
             ? { existed: true, data: workSchedulesData }
+            : { existed: false };
+
+        // Backup the page-level named events, the same way.
+        const eventsData = page.shapeData.get(LucidVersionUpgrader.EVENTS_KEY);
+        this.eventsBackup = typeof eventsData === 'string'
+            ? { existed: true, data: eventsData }
             : { existed: false };
 
         // Backup blocks. `allBlocks`, not `blocks` — the latter is
@@ -551,6 +562,13 @@ export class LucidVersionUpgrader extends BaseVersionUpgrader {
             page.shapeData.set(LucidVersionUpgrader.WORK_SCHEDULES_KEY, this.workSchedulesBackup.data!);
         } else {
             page.shapeData.delete(LucidVersionUpgrader.WORK_SCHEDULES_KEY);
+        }
+
+        // Restore the page-level named events, the same way.
+        if (this.eventsBackup.existed) {
+            page.shapeData.set(LucidVersionUpgrader.EVENTS_KEY, this.eventsBackup.data!);
+        } else {
+            page.shapeData.delete(LucidVersionUpgrader.EVENTS_KEY);
         }
 
         // Restore blocks. `allBlocks`/`allLines` — matches `beginUpgrade`'s

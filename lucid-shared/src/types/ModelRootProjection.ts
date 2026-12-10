@@ -2,6 +2,7 @@ import type {
     ISerializedArrivalPattern,
     ISerializedArrivalSchedule,
     ISerializedWorkSchedule,
+    ISerializedModelEvent,
     ISerializedResourceRequirement,
     ISerializedDuration,
     ResourceFinancialPropertiesJson,
@@ -128,6 +129,9 @@ export type ModelRootProjection = ModelRootModelFields & {
     resourceRequirements?: ISerializedResourceRequirement[];
     // Model-level work schedules (spec 2026-08-27 §3.1).
     workSchedules?: ISerializedWorkSchedule[];
+    // Named model events (spec 2026-12-10 named-model-events part 2, step 7):
+    // the Events tab and the Fire and Wait steps' event pickers read this.
+    events?: ISerializedModelEvent[];
     // Full activity records (spec 2026-09-13 lucid-shape-writes §1): the
     // summary keys the Model editor's tabs count off (work-schedule link,
     // arrival links, levers, action summaries) plus every stored field the
