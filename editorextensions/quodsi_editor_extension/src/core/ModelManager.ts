@@ -18,6 +18,7 @@ import {
     ISerializedArrivalPattern,
     ISerializedArrivalSchedule,
     ISerializedWorkSchedule,
+    ISerializedModelEvent,
     ModelDefaults,
     ISerializedResourceRequirement,
     EnvelopeMessageType,
@@ -1695,7 +1696,7 @@ export class ModelManager {
 
         const knownKeys = [
             ...MODEL_SETTINGS_KEYS,
-            'arrivalPatterns', 'arrivalSchedules', 'workSchedules', 'states', 'entities', 'resources', 'resourceRequirements',
+            'arrivalPatterns', 'arrivalSchedules', 'workSchedules', 'events', 'states', 'entities', 'resources', 'resourceRequirements',
         ];
         const unhandled = Object.keys(patch).filter(key => !knownKeys.includes(key));
         if (unhandled.length > 0) {
@@ -1744,6 +1745,14 @@ export class ModelManager {
                 page,
                 patch.workSchedules as ISerializedWorkSchedule[]
             );
+        }
+
+        // Named events (spec 2026-12-10 named-model-events part 2, step 7).
+        // The Events tab and a step's "+ New event" send the WHOLE list.
+        // Deleting an event that steps still name leaves those steps as they
+        // are (validation flags them), so there is no cascade here.
+        if ('events' in patch) {
+            this.storageAdapter.setEvents(page, patch.events as ISerializedModelEvent[]);
         }
 
         // States (spec 2026-09-12): the Model editor's States tab writes the

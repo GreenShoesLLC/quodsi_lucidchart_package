@@ -92,6 +92,7 @@ export {
   StateType,
   UnitlessSample,
   WorkSchedule,
+  ModelEvent,
   ConstantDistribution,
   createAssignModification,
   generateUUID,
@@ -153,6 +154,7 @@ export type {
   ISerializedArrivalPattern,
   ISerializedArrivalSchedule,
   ISerializedWorkSchedule,
+  ISerializedModelEvent,
   ISerializedSeizeAction,
   ISerializedReleaseAction,
 } from '@quodsi/shared';

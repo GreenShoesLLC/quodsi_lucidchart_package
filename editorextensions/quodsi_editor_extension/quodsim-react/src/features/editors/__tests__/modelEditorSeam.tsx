@@ -22,15 +22,15 @@ import { LucidModelEditor, type LucidModelEditorProps } from '../LucidModelEdito
 
 type ListKey =
   | 'generators' | 'arrivalPatterns' | 'arrivalSchedules' | 'workSchedules' | 'activities'
-  | 'connectors' | 'entities' | 'states' | 'resources' | 'resourceRequirements'
+  | 'connectors' | 'entities' | 'states' | 'resources' | 'resourceRequirements' | 'events'
 
 const LIST_KEYS: ListKey[] = [
   'generators', 'arrivalPatterns', 'arrivalSchedules', 'workSchedules', 'activities',
-  'connectors', 'entities', 'states', 'resources', 'resourceRequirements',
+  'connectors', 'entities', 'states', 'resources', 'resourceRequirements', 'events',
 ]
 
 /** Lists whose rows projectModelRoot serializes with .toJSON(). */
-const TO_JSON_KEYS = new Set<ListKey>(['arrivalPatterns', 'arrivalSchedules', 'workSchedules', 'resourceRequirements'])
+const TO_JSON_KEYS = new Set<ListKey>(['arrivalPatterns', 'arrivalSchedules', 'workSchedules', 'resourceRequirements', 'events'])
 
 export type DefinitionParts = Partial<Record<ListKey, Array<Record<string, unknown>>>> & {
   model?: Record<string, unknown>

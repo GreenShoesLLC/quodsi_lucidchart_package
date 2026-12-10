@@ -1,5 +1,5 @@
 import { ElementProxy, PageProxy } from 'lucid-extension-sdk';
-import { SimulationObjectType, ISerializedState, ISerializedEntity, ISerializedArrivalPattern, ISerializedArrivalSchedule, ISerializedWorkSchedule, ISerializedResourceRequirement, MappingSource, ElementTypeInfo, MODEL_SCHEMA_VERSION, flattenEnvelope, makeEnvelope, getLogger } from '@quodsi/lucid-shared';
+import { SimulationObjectType, ISerializedState, ISerializedEntity, ISerializedArrivalPattern, ISerializedArrivalSchedule, ISerializedWorkSchedule, ISerializedModelEvent, ISerializedResourceRequirement, MappingSource, ElementTypeInfo, MODEL_SCHEMA_VERSION, flattenEnvelope, makeEnvelope, getLogger } from '@quodsi/lucid-shared';
 import { StoredResourceRecord } from './StoredResourceRecord';
 
 const log = getLogger('StorageAdapter');
@@ -17,6 +17,7 @@ export class StorageAdapter {
     private static readonly ARRIVAL_PATTERNS_KEY = 'q_arrival_patterns';
     private static readonly ARRIVAL_SCHEDULES_KEY = 'q_arrival_schedules';
     private static readonly WORK_SCHEDULES_KEY = 'q_work_schedules';
+    private static readonly EVENTS_KEY = 'q_events';
     private static readonly RESOURCE_REQUIREMENTS_KEY = 'q_res_requirements';
     private static readonly SKIPPED_ELEMENTS_KEY = 'q_skipped_elements';
     // Legacy: pages once stored a scenario list here. Scenarios now live in the
@@ -52,6 +53,7 @@ export class StorageAdapter {
         StorageAdapter.ARRIVAL_PATTERNS_KEY,
         StorageAdapter.ARRIVAL_SCHEDULES_KEY,
         StorageAdapter.WORK_SCHEDULES_KEY,
+        StorageAdapter.EVENTS_KEY,
         StorageAdapter.SKIPPED_ELEMENTS_KEY,
         StorageAdapter.STORAGE_FORMAT_KEY,
     ] as const;
@@ -477,6 +479,59 @@ export class StorageAdapter {
     }
 
     /**
+     * Sets the named-event list for a page (spec 2026-12-10
+     * named-model-events part 2, step 7). A model-level list, like the work
+     * schedules: not shape-mapped, written whole. A record is {id, name,
+     * timer?}; the class `type` tag is stripped for the reason
+     * setWorkSchedules gives (the engine's event document refuses unknown
+     * keys, and a panel patch forwards plain objects as they are). An empty
+     * list removes the key, so a model with no events stores nothing.
+     */
+    public setEvents(page: ElementProxy, events: ISerializedModelEvent[]): void {
+        try {
+            const clean = (events ?? []).map(event => {
+                const { type: _type, ...rest } = event as ISerializedModelEvent & { type?: unknown };
+                return rest;
+            });
+            if (clean.length === 0) {
+                page.shapeData.delete(StorageAdapter.EVENTS_KEY);
+            } else {
+                page.shapeData.set(StorageAdapter.EVENTS_KEY, JSON.stringify(clean));
+            }
+            log.trace('Set events for page:', { pageId: page.id, count: clean.length });
+        } catch (error) {
+            log.error('Error setting events:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Gets the named-event list for a page. Returns [] on corrupt data, like
+     * getWorkSchedules: an unreadable list must not stop the page loading.
+     */
+    public getEvents(page: ElementProxy): ISerializedModelEvent[] {
+        try {
+            const raw = page.shapeData.get(StorageAdapter.EVENTS_KEY);
+            if (!raw || typeof raw !== 'string') return [];
+            const events = JSON.parse(raw);
+            return Array.isArray(events) ? (events as ISerializedModelEvent[]) : [];
+        } catch (error) {
+            log.error('Error getting events:', error);
+            return [];
+        }
+    }
+
+    /** Clears the named-event list for a page. */
+    public clearEvents(page: ElementProxy): void {
+        try {
+            page.shapeData.delete(StorageAdapter.EVENTS_KEY);
+        } catch (error) {
+            log.error('Error clearing events:', error);
+            throw error;
+        }
+    }
+
+    /**
      * Clears the scenarios array for a page
      */
     public clearScenarios(page: ElementProxy): void {
@@ -860,6 +915,7 @@ export class StorageAdapter {
             this.clearArrivalPatterns(page);
             this.clearArrivalSchedules(page);
             this.clearWorkSchedules(page);
+            this.clearEvents(page);
             this.clearResourceRequirements(page);
             // NOTE: q_time_patterns / q_time_distributed_configs are intentionally
             // NOT cleared here. The time-distributed generator feature was retired

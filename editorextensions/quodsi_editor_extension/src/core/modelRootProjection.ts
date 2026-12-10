@@ -31,6 +31,7 @@ import {
     ISerializedArrivalPattern,
     ISerializedArrivalSchedule,
     ISerializedWorkSchedule,
+    ISerializedModelEvent,
     ISerializedResourceRequirement,
     MODEL_DATE_FIELD_KEYS,
     MODEL_FIELD_KEYS,
@@ -103,6 +104,7 @@ export function emptyModelRootProjection(): ModelRootProjection {
         arrivalPatterns: [],
         arrivalSchedules: [],
         workSchedules: [],
+        events: [],
         activities: [],
         connectors: [],
         entities: [],
@@ -150,6 +152,11 @@ export function projectModelRoot(def: ModelDefinition | null | undefined): Model
         // extra="forbid" clean doc has no slot for, and toJSON() drops it.
         workSchedules: def.workSchedules.getAll()
             .map(w => w.toJSON()) as ISerializedWorkSchedule[],
+        // Named events, as plain records ({id, name, timer?}). A definition
+        // from before events existed (a fixture, a hand-built object) has no
+        // list: it projects as none.
+        events: (def.events?.getAll() ?? [])
+            .map(ev => ev.toJSON()) as ISerializedModelEvent[],
         activities: def.activities.getAll().map(a => {
             const summary = summarizeActivity(a);
             // Full record for the shared ActivityEditor (spec 2026-09-13

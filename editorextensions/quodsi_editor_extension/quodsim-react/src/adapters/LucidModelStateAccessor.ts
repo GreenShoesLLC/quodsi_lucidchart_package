@@ -344,6 +344,13 @@ export function createLucidModelStateAccessor(deps: LucidModelStateAccessorDeps)
   // Durability on demand for a batching source (spec 2026-09-12
   // lucid-model-root-batching): absent otherwise, so callers' `?.()` treat it
   // as "nothing to wait for".
+  // Named events are stored with the model root (q_events, written by
+  // MODEL_ROOT_UPDATE), so the Events tab and the Fire and Wait steps are
+  // offered wherever this accessor can write the model root.
+  if (deps.saveModel) {
+    accessor.storesEvents = true
+  }
+
   if (deps.flushModel) {
     const flushModel = deps.flushModel
     accessor.flushModelImmediate = () => flushModel()

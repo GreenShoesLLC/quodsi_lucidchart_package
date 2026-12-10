@@ -262,6 +262,23 @@ batch, and a clear (`workScheduleId: undefined`) rides out as that shape's
 `clearedFields: ['workScheduleId']`, which the host turns into
 `CLEARED_FIELDS_KEY`.
 
+**Named model events (2026-12-10, monorepo spec `docs/superpowers/specs/2026-12-10-named-model-events-part2-design.md`, step 7).**
+A model's named events live in a page-level `q_events` shapeData key
+(`ISerializedModelEvent[]`: `{id, name, timer?}`), a sibling of
+`q_work_schedules` and stored the same way: additive (`LUCID_STORAGE_FORMAT`
+unchanged, an absent key reads as `[]`), written whole by
+`updateModelRoot({ events })`, without the class `type` tag, and an empty list
+removes the key. `ModelDefinitionPageBuilder.loadEvents` puts them on
+`ModelDefinition.events`, so validation and the document sent to a run have
+them, and `projectModelRoot` carries them to the panels. The panel's accessor
+sets `storesEvents` wherever it can write the model root, which is what makes
+the shared Model editor show its Events tab (Advanced view) and the shared
+action lists offer the Fire and Wait steps. Deleting an event leaves the steps
+that name it as they are; validation flags them. `LucidVersionUpgrader` backs
+the key up and restores it and does not upgrade it. Not done: pasting an
+activity from another page does not bring its events along, so its Fire and
+Wait steps name an event the page lacks until one is picked.
+
 ### Debugging Tips
 1. Enable console logging in browser developer tools
 2. Use the test extension mode (`npm start`) for faster iteration

@@ -56,6 +56,20 @@ describe('createElementEditorAccessor — snapshot', () => {
     expect(def.entities).toEqual([{ id: 'e1' }])
   })
 
+  // Named events (monorepo spec 2026-12-10, step 7): the Fire and Wait steps
+  // in the Activity editor read the event list and the "stores events" flag
+  // off this composite, so both must come through from model-root.
+  it('carries the events and the stores-events flag from model-root', () => {
+    const events = [{ id: 'ev-1', name: 'Truck arrived' }]
+    const composite = createElementEditorAccessor(
+      fakeAccessor(snap({ events, connectors: [] }), { storesEvents: true }),
+      fakeAccessor(snap({ connectors: [FULL] })),
+    )
+    expect((composite.getSnapshot().modelDefinition as any).events).toEqual(events)
+    expect(composite.storesEvents).toBe(true)
+    expect(createElementEditorAccessor(fakeAccessor(snap({})), fakeAccessor(snap({}))).storesEvents).toBeUndefined()
+  })
+
   it('stays null until the model-root snapshot has arrived', () => {
     const composite = createElementEditorAccessor(fakeAccessor(snap(null)), fakeAccessor(snap({ connectors: [FULL] })))
     expect(composite.getSnapshot().modelDefinition).toBeNull()
