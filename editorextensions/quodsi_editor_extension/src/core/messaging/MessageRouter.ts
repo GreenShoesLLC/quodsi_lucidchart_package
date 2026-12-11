@@ -161,7 +161,12 @@ export class MessageRouter {
       return true;
     }
     
-    this.debug.error(`Could not recover panel for ${role}`);
+    // Not an error: the panel is simply not open. Callers fall through to
+    // enqueueOrSend, which queues until the panel's REACT_APP_READY. Every
+    // broadcast (auth status, entitlements, simulation status) visits every
+    // role, so at error level this fired once per closed panel per broadcast
+    // and filled Lucid's developer-portal error report (2026-11).
+    this.debug.debug(`No panel for ${role} yet; messages queue until it is ready`);
     return false;
   }
   
