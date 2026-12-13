@@ -262,7 +262,7 @@ batch, and a clear (`workScheduleId: undefined`) rides out as that shape's
 `clearedFields: ['workScheduleId']`, which the host turns into
 `CLEARED_FIELDS_KEY`.
 
-**Named model events (2026-12-10, monorepo spec `docs/superpowers/specs/2026-12-10-named-model-events-part2-design.md`, step 7).**
+**Named model events (2026-12-10, monorepo spec `_docs/engine_parity/designs/2026-12-10-named-model-events-part2-design.md`, step 7).**
 A model's named events live in a page-level `q_events` shapeData key
 (`ISerializedModelEvent[]`: `{id, name, timer?}`), a sibling of
 `q_work_schedules` and stored the same way: additive (`LUCID_STORAGE_FORMAT`
