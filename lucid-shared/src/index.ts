@@ -93,6 +93,7 @@ export {
   UnitlessSample,
   WorkSchedule,
   ModelEvent,
+  Tripwire,
   ConstantDistribution,
   createAssignModification,
   generateUUID,

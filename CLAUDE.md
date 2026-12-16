@@ -279,6 +279,20 @@ the key up and restores it and does not upgrade it. Not done: pasting an
 activity from another page does not bring its events along, so its Fire and
 Wait steps name an event the page lacks until one is picked.
 
+**Tripwires (2026-12-16, monorepo design `_docs/engine_parity/designs/2026-12-15-tripwires-design.md`, step 6).**
+A model's Tripwires live in a page-level `q_tripwires` shapeData key, stored as the named events are
+(additive, written whole by `updateModelRoot({ tripwires })`, an empty list removes the key), in the
+document shape: `StorageAdapter.setTripwires` rebuilds each record through the shared `Tripwire`
+class, so only the engine's keys are stored. `ModelDefinitionPageBuilder.loadTripwires` puts them on
+`ModelDefinition.tripwires` and `projectModelRoot` carries them to the panels. A number State's
+`minValue`/`maxValue` ride the States list (`summarizeState` projects them); a capacity that follows
+a State is `capacityStateId`, on the Activity's `q_data` (clearable, `ACTIVITY_CLEARABLE_KEYS`) or the
+Resource's `q_resources` record (cleared by the whole-list replace; paste carries it).
+`LucidVersionUpgrader` backs the key up and restores it. The accessor sets `storesTripwires` where it
+can write the model root, but the shared editors also need the server's `tripwires` capability,
+which the API grants Lucid only from `_LUCID_TRIPWIRES_SINCE` (a sentinel until this package is
+published; set it in the change recording the publish). Until then a Lucid model shows none of it.
+
 ### Debugging Tips
 1. Enable console logging in browser developer tools
 2. Use the test extension mode (`npm start`) for faster iteration

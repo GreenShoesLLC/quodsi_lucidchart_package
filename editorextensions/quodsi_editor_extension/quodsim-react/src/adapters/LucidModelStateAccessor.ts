@@ -347,8 +347,13 @@ export function createLucidModelStateAccessor(deps: LucidModelStateAccessorDeps)
   // Named events are stored with the model root (q_events, written by
   // MODEL_ROOT_UPDATE), so the Events tab and the Fire and Wait steps are
   // offered wherever this accessor can write the model root.
+  // Tripwires (q_tripwires), State limits (the States list) and a capacity that follows a
+  // State (an activity's q_data, a resource's q_resources record) are stored the same way
+  // (Tripwires design, step 6), so the Tripwires tab, the State limits and "Follow a State"
+  // are offered wherever this accessor can write the model root.
   if (deps.saveModel) {
     accessor.storesEvents = true
+    accessor.storesTripwires = true
   }
 
   if (deps.flushModel) {

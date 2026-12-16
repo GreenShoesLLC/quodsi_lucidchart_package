@@ -1696,7 +1696,7 @@ export class ModelManager {
 
         const knownKeys = [
             ...MODEL_SETTINGS_KEYS,
-            'arrivalPatterns', 'arrivalSchedules', 'workSchedules', 'events', 'states', 'entities', 'resources', 'resourceRequirements',
+            'arrivalPatterns', 'arrivalSchedules', 'workSchedules', 'events', 'tripwires', 'states', 'entities', 'resources', 'resourceRequirements',
         ];
         const unhandled = Object.keys(patch).filter(key => !knownKeys.includes(key));
         if (unhandled.length > 0) {
@@ -1753,6 +1753,12 @@ export class ModelManager {
         // are (validation flags them), so there is no cascade here.
         if ('events' in patch) {
             this.storageAdapter.setEvents(page, patch.events as ISerializedModelEvent[]);
+        }
+
+        // Tripwires (Tripwires design, step 6): the Tripwires tab sends the WHOLE list.
+        // Deleting a State or an event a Tripwire names leaves it as it is (validation flags it).
+        if ('tripwires' in patch) {
+            this.storageAdapter.setTripwires(page, patch.tripwires as Array<Record<string, unknown>>);
         }
 
         // States (spec 2026-09-12): the Model editor's States tab writes the

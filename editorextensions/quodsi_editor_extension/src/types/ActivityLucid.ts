@@ -47,6 +47,9 @@ interface StoredActivityData {
      *  §3.2). Absence IS the value ("fixed capacity"), which is why it is in
      *  ACTIVITY_CLEARABLE_KEYS below. */
     workScheduleId?: string;
+    /** A capacity that follows a model number State (Tripwires design). Absence is the value
+     *  ("fixed capacity"), so it is clearable too. */
+    capacityStateId?: string;
 }
 
 /**
@@ -69,7 +72,7 @@ interface StoredActivityData {
  * and a global null-means-delete sentinel was rejected as too broad.
  * (86e2qwvf2, final-review finding 1.)
  */
-export const ACTIVITY_CLEARABLE_KEYS: readonly string[] = ['queueRanking', 'workScheduleId'];
+export const ACTIVITY_CLEARABLE_KEYS: readonly string[] = ['queueRanking', 'workScheduleId', 'capacityStateId'];
 
 /**
  * Storage keys to delete, given what the writer EXPLICITLY declared cleared.
@@ -196,6 +199,10 @@ export class ActivityLucid extends SimObjectLucid<Activity> {
         // does for free -- Activity.toJSON() emits it, omit@absent).
         if (storedData?.workScheduleId) {
             activity.workScheduleId = storedData.workScheduleId;
+        }
+        // A capacity that follows a State (Tripwires design), carried the same way.
+        if (storedData?.capacityStateId) {
+            activity.capacityStateId = storedData.capacityStateId;
         }
 
         if (storedData?.queueRanking) {

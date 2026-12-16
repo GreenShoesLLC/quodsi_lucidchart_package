@@ -52,7 +52,7 @@ interface StoredResourceData {
  * Resource for the same reason theirs are scoped (86e2qwvf2, final-review
  * finding 1: a global null-means-delete sentinel was rejected as too broad).
  */
-const RESOURCE_CLEARABLE_KEYS: readonly string[] = ['workScheduleId'];
+const RESOURCE_CLEARABLE_KEYS: readonly string[] = ['workScheduleId', 'capacityStateId'];
 
 /**
  * Storage keys to delete, given what the writer EXPLICITLY declared cleared.

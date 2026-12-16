@@ -105,6 +105,7 @@ export function emptyModelRootProjection(): ModelRootProjection {
         arrivalSchedules: [],
         workSchedules: [],
         events: [],
+        tripwires: [],
         activities: [],
         connectors: [],
         entities: [],
@@ -157,6 +158,9 @@ export function projectModelRoot(def: ModelDefinition | null | undefined): Model
         // list: it projects as none.
         events: (def.events?.getAll() ?? [])
             .map(ev => ev.toJSON()) as ISerializedModelEvent[],
+        // Tripwires in the document shape, as the shared Tripwires tab reads and writes them.
+        tripwires: (def.tripwires?.getAll() ?? [])
+            .map(tw => tw.toJSON()) as Array<Record<string, unknown>>,
         activities: def.activities.getAll().map(a => {
             const summary = summarizeActivity(a);
             // Full record for the shared ActivityEditor (spec 2026-09-13
@@ -210,6 +214,8 @@ export function projectModelRoot(def: ModelDefinition | null | undefined): Model
                 // Absent means "Fixed capacity"; present puts
                 // CapacitySourcePicker in its "Follow a schedule" state.
                 workScheduleId: r.workScheduleId,
+                // Present puts CapacitySourcePicker in its "Follow a State" state.
+                capacityStateId: r.capacityStateId,
                 description: r.description,
                 financialProperties: fp?.toJSON ? fp.toJSON() : (fp as ProjectedResource['financialProperties']),
                 levers: r.levers,
