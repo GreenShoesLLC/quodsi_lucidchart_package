@@ -11,6 +11,7 @@ import {
     ArrivalSchedule,
     WorkSchedule,
     ModelEvent,
+    Tripwire,
     SeasonMode,
     UnitlessSample,
     SwimLaneQuodsiData,
@@ -207,6 +208,7 @@ export class ModelDefinitionPageBuilder {
             // the target, resolved by validation, not by construction here.
             this.loadWorkSchedules(page, modelDefinition);
             this.loadEvents(page, modelDefinition);
+            this.loadTripwires(page, modelDefinition);
 
             // Process all lines (connectors)
             log.trace(`Processing ${page.allLines.size} lines`);
@@ -293,6 +295,8 @@ export class ModelDefinitionPageBuilder {
                 // is needed downstream. An empty string is treated as absent,
                 // matching the shared class's own "omit@absent/''" rule.
                 if (stored.workScheduleId) resource.workScheduleId = stored.workScheduleId;
+                // A capacity that follows a State (Tripwires design): carried the same way.
+                if (stored.capacityStateId) resource.capacityStateId = stored.capacityStateId;
                 if (Array.isArray(stored.levers)) resource.levers = stored.levers;
                 modelDefinition.resources.add(resource);
             } catch (error) {
@@ -592,6 +596,22 @@ export class ModelDefinitionPageBuilder {
                 modelDefinition.events.add(new ModelEvent(serialized.id, serialized.name ?? '', timer));
             } catch (error) {
                 log.error(`Error deserializing event: ${error}`);
+            }
+        }
+    }
+
+    /**
+     * Loads the page's Tripwires (Tripwires design, step 6) onto ModelDefinition.tripwires, so
+     * validation and the document sent to a run have them. A record with no id is skipped; one
+     * that will not parse is logged and skipped, so a bad record never stops the page loading.
+     */
+    private loadTripwires(page: PageProxy, modelDefinition: ModelDefinition): void {
+        for (const record of this.storageAdapter.getTripwires(page)) {
+            try {
+                if (!record || typeof record.id !== 'string' || record.id === '') continue;
+                modelDefinition.tripwires.add(Tripwire.fromJSON(record));
+            } catch (error) {
+                log.error(`Error deserializing tripwire: ${error}`);
             }
         }
     }

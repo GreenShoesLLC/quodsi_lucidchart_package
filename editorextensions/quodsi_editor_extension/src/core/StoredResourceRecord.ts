@@ -16,6 +16,9 @@ export interface StoredResourceRecord {
      *  is written whole on every model-root patch, so a cleared link is
      *  simply a record without the key. */
     workScheduleId?: string;
+    /** A capacity that follows a model number State (Tripwires design); exclusive with
+     *  workScheduleId. Cleared by the whole-list replace, as workScheduleId is. */
+    capacityStateId?: string;
     description?: string;
     financialProperties?: ResourceFinancialPropertiesJson;
     levers?: ScenarioLever[];

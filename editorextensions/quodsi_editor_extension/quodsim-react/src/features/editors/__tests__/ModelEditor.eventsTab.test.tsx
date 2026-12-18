@@ -28,6 +28,16 @@ describe("Model editor — Events tab in Lucid", () => {
     expect(createLucidModelStateAccessor({ ...deps, saveModel: vi.fn().mockResolvedValue(undefined) }).storesEvents).toBe(true);
   });
 
+  it("stores Tripwires, State limits and a capacity State where it can write the model root (Tripwires design, step 6)", () => {
+    const deps = {
+      save: vi.fn().mockResolvedValue(undefined),
+      getModelDefinition: () => ({}),
+      onModelChanged: () => () => {},
+    };
+    expect(createLucidModelStateAccessor(deps).storesTripwires).toBeUndefined();
+    expect(createLucidModelStateAccessor({ ...deps, saveModel: vi.fn().mockResolvedValue(undefined) }).storesTripwires).toBe(true);
+  });
+
   it("shows the Events tab with the events stored on the page", () => {
     mountModelEditor(definition({ events: [TRUCK] }));
     fireEvent.click(screen.getByRole("tab", { name: "Events" }));

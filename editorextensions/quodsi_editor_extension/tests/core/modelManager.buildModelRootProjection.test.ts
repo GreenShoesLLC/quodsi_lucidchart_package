@@ -492,6 +492,7 @@ describe('ModelManager.buildModelRootProjection', () => {
       arrivalSchedules: [],
       workSchedules: [],
       events: [],
+      tripwires: [],
       activities: [],
       connectors: [],
       entities: [],

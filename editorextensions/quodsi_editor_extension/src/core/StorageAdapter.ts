@@ -1,5 +1,5 @@
 import { ElementProxy, PageProxy } from 'lucid-extension-sdk';
-import { SimulationObjectType, ISerializedState, ISerializedEntity, ISerializedArrivalPattern, ISerializedArrivalSchedule, ISerializedWorkSchedule, ISerializedModelEvent, ISerializedResourceRequirement, MappingSource, ElementTypeInfo, MODEL_SCHEMA_VERSION, flattenEnvelope, makeEnvelope, getLogger } from '@quodsi/lucid-shared';
+import { SimulationObjectType, ISerializedState, ISerializedEntity, ISerializedArrivalPattern, ISerializedArrivalSchedule, ISerializedWorkSchedule, ISerializedModelEvent, ISerializedResourceRequirement, Tripwire, MappingSource, ElementTypeInfo, MODEL_SCHEMA_VERSION, flattenEnvelope, makeEnvelope, getLogger } from '@quodsi/lucid-shared';
 import { StoredResourceRecord } from './StoredResourceRecord';
 
 const log = getLogger('StorageAdapter');
@@ -18,6 +18,7 @@ export class StorageAdapter {
     private static readonly ARRIVAL_SCHEDULES_KEY = 'q_arrival_schedules';
     private static readonly WORK_SCHEDULES_KEY = 'q_work_schedules';
     private static readonly EVENTS_KEY = 'q_events';
+    private static readonly TRIPWIRES_KEY = 'q_tripwires';
     private static readonly RESOURCE_REQUIREMENTS_KEY = 'q_res_requirements';
     private static readonly SKIPPED_ELEMENTS_KEY = 'q_skipped_elements';
     // Legacy: pages once stored a scenario list here. Scenarios now live in the
@@ -54,6 +55,7 @@ export class StorageAdapter {
         StorageAdapter.ARRIVAL_SCHEDULES_KEY,
         StorageAdapter.WORK_SCHEDULES_KEY,
         StorageAdapter.EVENTS_KEY,
+        StorageAdapter.TRIPWIRES_KEY,
         StorageAdapter.SKIPPED_ELEMENTS_KEY,
         StorageAdapter.STORAGE_FORMAT_KEY,
     ] as const;
@@ -521,6 +523,51 @@ export class StorageAdapter {
         }
     }
 
+    /**
+     * Sets the Tripwire list for a page (Tripwires design, step 6). A model-level list like the
+     * named events: not shape-mapped, written whole, in the document shape (`Tripwire.toJSON()`
+     * from the shared Tripwires tab). Each record is rebuilt through the shared class, which
+     * keeps only the document's keys (the engine's parser refuses any other). An empty list
+     * removes the key, so a model with no Tripwires stores nothing.
+     */
+    public setTripwires(page: ElementProxy, tripwires: Array<Record<string, unknown>>): void {
+        try {
+            const clean = (tripwires ?? []).map(record => Tripwire.fromJSON(record).toJSON());
+            if (clean.length === 0) {
+                page.shapeData.delete(StorageAdapter.TRIPWIRES_KEY);
+            } else {
+                page.shapeData.set(StorageAdapter.TRIPWIRES_KEY, JSON.stringify(clean));
+            }
+            log.trace('Set tripwires for page:', { pageId: page.id, count: clean.length });
+        } catch (error) {
+            log.error('Error setting tripwires:', error);
+            throw error;
+        }
+    }
+
+    /** Gets the Tripwire list for a page; [] on corrupt data, as getEvents. */
+    public getTripwires(page: ElementProxy): Array<Record<string, unknown>> {
+        try {
+            const raw = page.shapeData.get(StorageAdapter.TRIPWIRES_KEY);
+            if (!raw || typeof raw !== 'string') return [];
+            const tripwires = JSON.parse(raw);
+            return Array.isArray(tripwires) ? (tripwires as Array<Record<string, unknown>>) : [];
+        } catch (error) {
+            log.error('Error getting tripwires:', error);
+            return [];
+        }
+    }
+
+    /** Clears the Tripwire list for a page. */
+    public clearTripwires(page: ElementProxy): void {
+        try {
+            page.shapeData.delete(StorageAdapter.TRIPWIRES_KEY);
+        } catch (error) {
+            log.error('Error clearing tripwires:', error);
+            throw error;
+        }
+    }
+
     /** Clears the named-event list for a page. */
     public clearEvents(page: ElementProxy): void {
         try {
@@ -916,6 +963,7 @@ export class StorageAdapter {
             this.clearArrivalSchedules(page);
             this.clearWorkSchedules(page);
             this.clearEvents(page);
+            this.clearTripwires(page);
             this.clearResourceRequirements(page);
             // NOTE: q_time_patterns / q_time_distributed_configs are intentionally
             // NOT cleared here. The time-distributed generator feature was retired

@@ -348,6 +348,8 @@ function cloneResourceRecord(source: StoredResourceRecord, takenIn: StoredResour
     // keeps the same capacity. Set conditionally so an unscheduled resource's
     // clone carries no key at all: absence IS "fixed capacity".
     if (source.workScheduleId) clone.workScheduleId = source.workScheduleId;
+    // A State the capacity follows is shared too (a model State), so the copy follows it.
+    if (source.capacityStateId) clone.capacityStateId = source.capacityStateId;
     if (source.financialProperties) clone.financialProperties = { ...source.financialProperties };
     if (source.levers) clone.levers = source.levers.map((lever) => ({ ...lever, leverId: generateUUID() }));
     return clone;

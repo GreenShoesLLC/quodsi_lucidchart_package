@@ -69,6 +69,8 @@ export class LucidVersionUpgrader extends BaseVersionUpgrader {
     // Backed up and restored, and not upgraded, for the reasons given for the
     // work schedules above: the list was born in the clean era.
     private static readonly EVENTS_KEY = 'q_events';
+    // Mirrors StorageAdapter.TRIPWIRES_KEY (Tripwires design): backed up and restored, not upgraded.
+    private static readonly TRIPWIRES_KEY = 'q_tripwires';
 
     private preflightChecker: LucidPreflightChecker;
     private backupData: Map<string, ShapeDataBackup>;
@@ -80,6 +82,7 @@ export class LucidVersionUpgrader extends BaseVersionUpgrader {
     private resourcesBackup: { existed: boolean; data?: string } = { existed: false };
     private workSchedulesBackup: { existed: boolean; data?: string } = { existed: false };
     private eventsBackup: { existed: boolean; data?: string } = { existed: false };
+    private tripwiresBackup: { existed: boolean; data?: string } = { existed: false };
 
     constructor(currentVersion: string, options?: UpgradeOptions) {
         super(currentVersion, options);
@@ -172,6 +175,12 @@ export class LucidVersionUpgrader extends BaseVersionUpgrader {
         const eventsData = page.shapeData.get(LucidVersionUpgrader.EVENTS_KEY);
         this.eventsBackup = typeof eventsData === 'string'
             ? { existed: true, data: eventsData }
+            : { existed: false };
+
+        // Backup the page-level Tripwires, the same way.
+        const tripwiresData = page.shapeData.get(LucidVersionUpgrader.TRIPWIRES_KEY);
+        this.tripwiresBackup = typeof tripwiresData === 'string'
+            ? { existed: true, data: tripwiresData }
             : { existed: false };
 
         // Backup blocks. `allBlocks`, not `blocks` — the latter is
@@ -569,6 +578,13 @@ export class LucidVersionUpgrader extends BaseVersionUpgrader {
             page.shapeData.set(LucidVersionUpgrader.EVENTS_KEY, this.eventsBackup.data!);
         } else {
             page.shapeData.delete(LucidVersionUpgrader.EVENTS_KEY);
+        }
+
+        // Restore the page-level Tripwires, the same way.
+        if (this.tripwiresBackup.existed) {
+            page.shapeData.set(LucidVersionUpgrader.TRIPWIRES_KEY, this.tripwiresBackup.data!);
+        } else {
+            page.shapeData.delete(LucidVersionUpgrader.TRIPWIRES_KEY);
         }
 
         // Restore blocks. `allBlocks`/`allLines` — matches `beginUpgrade`'s

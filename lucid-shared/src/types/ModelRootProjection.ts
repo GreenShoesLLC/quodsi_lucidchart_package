@@ -108,6 +108,9 @@ export type ModelRootProjection = ModelRootModelFields & {
         description?: string;
         collectStatistics?: boolean;
         resetAtWarmupEnd?: boolean;
+        // A number State's limits (Tripwires design).
+        minValue?: number;
+        maxValue?: number;
     }>;
     // Lucid global resources (Plan 2b). shapeId/shapeLabel/laneRef are
     // TRANSIENT link markers stamped at build time for the Resources tab's
@@ -122,6 +125,8 @@ export type ModelRootProjection = ModelRootModelFields & {
         // The resource half of the work-schedule link (CapacitySourcePicker,
         // workScheduleUsage). Absent means fixed capacity.
         workScheduleId?: string;
+        // A capacity that follows a model number State (Tripwires design).
+        capacityStateId?: string;
         shapeId?: string;
         shapeLabel?: string;
         laneRef?: { blockId: string; laneId: string };
@@ -132,6 +137,9 @@ export type ModelRootProjection = ModelRootModelFields & {
     // Named model events (spec 2026-12-10 named-model-events part 2, step 7):
     // the Events tab and the Fire and Wait steps' event pickers read this.
     events?: ISerializedModelEvent[];
+    // Tripwires (Tripwires design, step 6), in the document shape the shared Tripwires tab
+    // reads and writes.
+    tripwires?: Array<Record<string, unknown>>;
     // Full activity records (spec 2026-09-13 lucid-shape-writes §1): the
     // summary keys the Model editor's tabs count off (work-schedule link,
     // arrival links, levers, action summaries) plus every stored field the
@@ -140,6 +148,7 @@ export type ModelRootProjection = ModelRootModelFields & {
         id: string;
         name: string;
         workScheduleId?: string;
+        capacityStateId?: string;
         routing?: string;
         actions?: Array<EditorReferenceActionSummary & Record<string, unknown>>;
         sourceConfig?: {

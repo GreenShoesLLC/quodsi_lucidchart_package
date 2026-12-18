@@ -137,6 +137,9 @@ export function summarizeState(s: any) {
         description: s.description,
         collectStatistics: s.collectStatistics,
         resetAtWarmupEnd: s.resetAtWarmupEnd,
+        // A number State's limits (Tripwires design): the States tab shows and edits them.
+        minValue: s.minValue,
+        maxValue: s.maxValue,
     };
 }
 
