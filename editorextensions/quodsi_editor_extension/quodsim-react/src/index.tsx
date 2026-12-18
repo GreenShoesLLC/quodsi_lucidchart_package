@@ -44,7 +44,7 @@ import "./index_new.css";
 // Relative, not via the exports map: quodsi_studio's package.json exports
 // does not publish theme.css as a subpath.
 import '../../../../../quodsi_studio/src/platforms/shared/theme.css';
-import { applyViewUrlOverride, setDocsUrl, setQuodsiHost } from 'quodsi_studio/platforms/shared';
+import { applyPreviewUrlOverride, applyViewUrlOverride, setDocsUrl, setQuodsiHost } from 'quodsi_studio/platforms/shared';
 import { docsUrlForApi } from '@quodsi/shared';
 import { applyLucidClientOutdatedWording } from './features/shared/clientOutdatedWording';
 
@@ -65,6 +65,7 @@ const log = getLogger('index');
 // ?view= route (model panel AND the pattern/schedule/work-schedule/settings/
 // expression modals below), so calling it once here covers all of them.
 applyViewUrlOverride();
+applyPreviewUrlOverride();
 
 // Settings' Help links to the docs for this package's environment, named by its
 // API URL (build-bundle.ps1 sets it per target, as for environmentDetection).
