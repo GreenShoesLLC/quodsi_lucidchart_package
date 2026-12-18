@@ -4,7 +4,7 @@
 // projects, and a new event writes through the REAL LucidModelStateAccessor
 // (only the transport is faked, see modelEditorSeam) as a whole `events` list.
 import { screen, fireEvent, act, cleanup } from "@testing-library/react";
-import { setView } from "quodsi_studio/platforms/shared";
+import { setPreview, setView } from "quodsi_studio/platforms/shared";
 import { createLucidModelStateAccessor } from "../../../adapters/LucidModelStateAccessor";
 import { definition, mountModelEditor } from "./modelEditorSeam";
 
@@ -15,8 +15,9 @@ vi.mock("../../../messaging/MessageProvider", () => ({
 const TRUCK = { id: "ev-truck", name: "Truck arrived", timer: { every: { unit: "hours", value: 4 } } };
 
 describe("Model editor — Events tab in Lucid", () => {
-  beforeEach(() => setView("advanced"));
-  afterEach(() => { cleanup(); setView("basic"); });
+  // Events is a preview feature (spec 2026-12-17): the tab needs its switch too.
+  beforeEach(() => { setView("advanced"); setPreview("events", true); });
+  afterEach(() => { cleanup(); setView("basic"); setPreview("events", false); });
 
   it("the Lucid accessor stores events only where it can write the model root", () => {
     const deps = {
