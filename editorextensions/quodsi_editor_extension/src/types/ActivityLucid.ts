@@ -17,6 +17,7 @@ import {
     ScenarioLever,
     QueueRanking
 } from '@quodsi/lucid-shared';
+import type { Outlet, Reneging } from '@quodsi/shared';
 import { SimObjectLucid } from './SimObjectLucid';
 import { StorageAdapter } from '../core/StorageAdapter';
 import { hydrateActions } from './hydrateActions';
@@ -50,6 +51,13 @@ interface StoredActivityData {
     /** A capacity that follows a model number State (Tripwires design). Absence is the value
      *  ("fixed capacity"), so it is clearable too. */
     capacityStateId?: string;
+    /** Renege outlets, the activity's non-normal ways out (reneging part 2, model schema
+     *  2027.09.01). Written whole by the Routing and Reneging tabs; absent or empty is none. */
+    outlets?: Outlet[];
+    /** The activity's own reneging. Absence is the value ("off"): the Reneging tab clears it
+     *  with `{ reneging: undefined }`, so it is clearable. A Seize or Delay with Resource
+     *  step's own `reneging` lives inside `actions`, which is stored whole. */
+    reneging?: Reneging;
 }
 
 /**
@@ -72,7 +80,11 @@ interface StoredActivityData {
  * and a global null-means-delete sentinel was rejected as too broad.
  * (86e2qwvf2, final-review finding 1.)
  */
-export const ACTIVITY_CLEARABLE_KEYS: readonly string[] = ['queueRanking', 'workScheduleId', 'capacityStateId'];
+export const ACTIVITY_CLEARABLE_KEYS: readonly string[] = [
+    'queueRanking', 'workScheduleId', 'capacityStateId',
+    // Reneging part 2: absence is "off" / "no renege outlets".
+    'reneging', 'outlets',
+];
 
 /**
  * Storage keys to delete, given what the writer EXPLICITLY declared cleared.
@@ -207,6 +219,16 @@ export class ActivityLucid extends SimObjectLucid<Activity> {
 
         if (storedData?.queueRanking) {
             activity.queueRanking = storedData.queueRanking;
+        }
+
+        // Reneging and renege outlets (reneging part 2), carried the same way: without this
+        // a rebuild from shape data drops them and the run never sees them. Activity.toJSON()
+        // writes them to the wire (omit@absent, outlets also when empty).
+        if (Array.isArray(storedData?.outlets) && storedData.outlets.length > 0) {
+            activity.outlets = storedData.outlets;
+        }
+        if (storedData?.reneging) {
+            activity.reneging = storedData.reneging;
         }
 
         // Update platform-specific fields after creation

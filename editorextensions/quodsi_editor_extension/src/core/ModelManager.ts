@@ -67,6 +67,7 @@ import { LucidElementFactory } from "../services/LucidElementFactory";
 import { activityStorageRemoveKeys } from "../types/ActivityLucid";
 import { resourceStorageRemoveKeys } from "../types/ResourceLucid";
 import { generatorStorageRemoveKeys } from "../types/GeneratorLucid";
+import { connectorStorageRemoveKeys } from "../types/ConnectorLucid";
 import { getLogger } from '@quodsi/lucid-shared';
 import { router } from "./messaging";
 import { LucidVersionManager } from "../versioning/LucidVersionManager";
@@ -2205,6 +2206,8 @@ export class ModelManager {
                 ? generatorStorageRemoveKeys(clearedFields)
                 : type === SimulationObjectType.Resource
                 ? resourceStorageRemoveKeys(clearedFields)
+                : type === SimulationObjectType.Connector
+                ? connectorStorageRemoveKeys(clearedFields)
                 : undefined;
 
             if (existingElementData != null) {

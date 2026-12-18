@@ -39,6 +39,16 @@ describe("Model editor — Events tab in Lucid", () => {
     expect(createLucidModelStateAccessor({ ...deps, saveModel: vi.fn().mockResolvedValue(undefined) }).storesTripwires).toBe(true);
   });
 
+  it("stores reneging where it can write the model root, with no server capability (reneging part 2, step 5)", () => {
+    const deps = {
+      save: vi.fn().mockResolvedValue(undefined),
+      getModelDefinition: () => ({}),
+      onModelChanged: () => () => {},
+    };
+    expect(createLucidModelStateAccessor(deps).storesReneging).toBeUndefined();
+    expect(createLucidModelStateAccessor({ ...deps, saveModel: vi.fn().mockResolvedValue(undefined) }).storesReneging).toBe(true);
+  });
+
   it("shows the Events tab with the events stored on the page", () => {
     mountModelEditor(definition({ events: [TRUCK] }));
     fireEvent.click(screen.getByRole("tab", { name: "Events" }));
