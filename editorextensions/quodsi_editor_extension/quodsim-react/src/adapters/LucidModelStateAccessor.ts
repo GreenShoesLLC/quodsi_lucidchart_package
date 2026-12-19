@@ -360,6 +360,10 @@ export function createLucidModelStateAccessor(deps: LucidModelStateAccessorDeps)
     accessor.storesEvents = true
     accessor.storesTripwires = true
     accessor.storesReneging = true
+    // Balking (an activity's `balking`, its balk outlets in `outlets`, a connector's
+    // `outletId`) rides the same shapes (balking part 2, step 3). The server's `balking`
+    // capability gates the editors too (a sentinel for Lucid until this package is published).
+    accessor.storesBalking = true
   }
 
   if (deps.flushModel) {

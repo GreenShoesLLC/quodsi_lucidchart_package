@@ -310,6 +310,16 @@ until this package is published; set it in the change recording the publish). Un
 shows reneging it already has, and offers none.
 Renege-outlet connectors are drawn as plain lines (decision 3). Test: `tests/model/reneging.storage.test.ts`.
 
+**Balking (2026-12-18, monorepo design `_docs/engine_parity/designs/2026-12-18-balking-part2-editors-design.md`, step 3).**
+Rides the shapes like reneging. An Activity's `balking` (`{when: "full"} | {whenLineAtLeast}`, optional
+`probability`, `outletId`) lives on its `q_data`, `ActivityLucid.createSimObject` carries it, and it is in
+`ACTIVITY_CLEARABLE_KEYS` (the Basic tab's Never sends `{ balking: undefined }`). Balk outlets are
+`outlets` entries of kind `balk`, stored whole with the renege outlets; a connector in one names it with
+`outletId`, as for renege outlets, so neither needed new storage. The accessor sets `storesBalking` where
+it can write the model root; the editors also need the server's `balking` capability, granted to Lucid only
+from `_LUCID_BALKING_SINCE` (a sentinel until this package is published). Balk-outlet connectors are plain
+lines. Test: `tests/model/balking.storage.test.ts`.
+
 ### Debugging Tips
 1. Enable console logging in browser developer tools
 2. Use the test extension mode (`npm start`) for faster iteration
