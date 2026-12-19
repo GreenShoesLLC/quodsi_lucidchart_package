@@ -17,7 +17,7 @@ import {
     ScenarioLever,
     QueueRanking
 } from '@quodsi/lucid-shared';
-import type { Outlet, Reneging } from '@quodsi/shared';
+import type { Balking, Outlet, Reneging } from '@quodsi/shared';
 import { SimObjectLucid } from './SimObjectLucid';
 import { StorageAdapter } from '../core/StorageAdapter';
 import { hydrateActions } from './hydrateActions';
@@ -58,6 +58,10 @@ interface StoredActivityData {
      *  with `{ reneging: undefined }`, so it is clearable. A Seize or Delay with Resource
      *  step's own `reneging` lives inside `actions`, which is stored whole. */
     reneging?: Reneging;
+    /** The activity's balking rule (balking part 2, model schema 2027.10.01). Absence is the
+     *  value ("never turn arrivals away"): the Basic tab clears it with `{ balking: undefined }`,
+     *  so it is clearable. Its balk outlets are in `outlets` with the renege outlets. */
+    balking?: Balking;
 }
 
 /**
@@ -84,6 +88,8 @@ export const ACTIVITY_CLEARABLE_KEYS: readonly string[] = [
     'queueRanking', 'workScheduleId', 'capacityStateId',
     // Reneging part 2: absence is "off" / "no renege outlets".
     'reneging', 'outlets',
+    // Balking part 2: absence is "never turn arrivals away".
+    'balking',
 ];
 
 /**
@@ -229,6 +235,10 @@ export class ActivityLucid extends SimObjectLucid<Activity> {
         }
         if (storedData?.reneging) {
             activity.reneging = storedData.reneging;
+        }
+        // Balking (balking part 2), carried the same way.
+        if (storedData?.balking) {
+            activity.balking = storedData.balking;
         }
 
         // Update platform-specific fields after creation
