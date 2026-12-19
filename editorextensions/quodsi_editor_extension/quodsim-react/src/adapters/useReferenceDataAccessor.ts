@@ -70,6 +70,26 @@ export type ReferenceDataSource = {
 
 type ElementRecord = { id: string } & Record<string, unknown>
 
+/** The extension's reserved cleared-field key (src/core/clearedFields.ts CLEARED_FIELDS_KEY). */
+const CLEARED_FIELDS_KEY = '__clearedFields'
+
+/**
+ * A Connector patch as it travels on ELEMENT_UPDATE. JSON drops `undefined`, so a clear
+ * (the Routing tab's Outlet select sends `{ outletId: undefined }`, reneging part 2) would
+ * reach the host as a missing key and the stored value would survive the merge. The fields
+ * the patch clears are named in the cleared-field declaration instead; the host deletes only
+ * those on CONNECTOR_CLEARABLE_KEYS. Connector only: Activity and Generator writes here keep
+ * their old shape (their batched path declares clears itself).
+ */
+export function connectorWirePatch(type: string, patch: Record<string, unknown>): Record<string, unknown> {
+  if (type !== 'Connector') return patch
+  const cleared = Object.keys(patch).filter((k) => patch[k] === undefined)
+  if (cleared.length === 0) return patch
+  const defined: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(patch)) if (v !== undefined) defined[k] = v
+  return { ...defined, [CLEARED_FIELDS_KEY]: cleared }
+}
+
 export function createReferenceDataAccessor(
   initial: EditorReferenceData | undefined,
   getSenders: () => ReferenceDataSenders,
@@ -173,7 +193,7 @@ export function createReferenceDataAccessor(
       saveError = null
       notify()
       try {
-        await send(shapeId, type, patch)
+        await send(shapeId, type, connectorWirePatch(type, patch))
         saveStatus = 'saved'
         notify()
       } catch (err) {

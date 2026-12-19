@@ -42,6 +42,28 @@ interface StoredConnectorData {
     levers?: ScenarioLever[];
     // Connector-level behavior lives in actions (move time / departure / arrival assigns).
     actions?: Action[];
+    /** The source activity's renege outlet this connector is in (reneging part 2, model
+     *  schema 2027.09.01). Absent means the normal outlet; the Routing tab's Outlet select
+     *  clears it with `{ outletId: undefined }`, so it is in CONNECTOR_CLEARABLE_KEYS. */
+    outletId?: string;
+}
+
+/**
+ * The only storage keys a Connector write-back may DELETE (the Activity rule, see
+ * ACTIVITY_CLEARABLE_KEYS). `outletId` is absent for the normal outlet, and the panel's clear
+ * arrives as a missing key, so the panel names it in the cleared-field declaration
+ * (useReferenceDataAccessor) and ModelManager.handleDataUpdate deletes it.
+ */
+export const CONNECTOR_CLEARABLE_KEYS: readonly string[] = ['outletId'];
+
+/** Storage keys to delete, given what the writer explicitly declared cleared. */
+export function connectorStorageRemoveKeys(
+    clearedFields: readonly string[] | undefined
+): readonly string[] {
+    if (!clearedFields?.length) {
+        return [];
+    }
+    return CONNECTOR_CLEARABLE_KEYS.filter(key => clearedFields.includes(key));
 }
 
 /**
@@ -147,6 +169,12 @@ export class ConnectorLucid extends SimObjectLucid<Connector> {
         // Restore entity template id (routing selector for ENTITY_TEMPLATE connectors)
         if (storedData?.entityId) {
             connector.entityId = storedData.entityId;
+        }
+
+        // The renege outlet this connector is in (reneging part 2). Absent or '' is the
+        // normal outlet; Connector.toJSON() emits it omit@absent-or-empty.
+        if (storedData?.outletId) {
+            connector.outletId = storedData.outletId;
         }
 
         // Carry forward scenario-lever authoring metadata. `levers` is a class
@@ -259,6 +287,7 @@ export class ConnectorLucid extends SimObjectLucid<Connector> {
             weight: this.simObject.weight,
             priority: this.simObject.priority,
             entityId: this.simObject.entityId,
+            outletId: this.simObject.outletId,
             condition: this.simObject.condition?.toJSON(),
             // Levers survive the write-back (conditional — see ActivityLucid).
             levers: this.simObject.levers?.length ? this.simObject.levers : undefined,

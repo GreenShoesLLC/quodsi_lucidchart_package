@@ -293,6 +293,23 @@ can write the model root, but the shared editors also need the server's `tripwir
 which the API grants Lucid only from `_LUCID_TRIPWIRES_SINCE` (a sentinel until this package is
 published; set it in the change recording the publish). Until then a Lucid model shows none of it.
 
+**Reneging (2026-12-18, monorepo design `_docs/engine_parity/designs/2026-12-18-reneging-part2-editors-design.md`, step 5).**
+No page-level key: everything rides the shapes. An Activity's `outlets` (renege outlets, written whole;
+an empty list reads as none) and `reneging` live on its `q_data`, and `ActivityLucid.createSimObject`
+carries both. Both are in `ACTIVITY_CLEARABLE_KEYS`: turning reneging Off sends `{ reneging: undefined }`,
+which rides the model-root batch as `clearedFields: ['reneging']` (`resolveShapeWrites` refuses a clear
+not on that list). A Seize or Delay with Resource step's `reneging` lives inside `actions`, which is
+stored whole, so it needed nothing. A Connector's `outletId` is on its `q_data` (`ConnectorLucid`
+carries it, `summarizeConnector` projects it). Connector writes go by ELEMENT_UPDATE, not the batch, so
+`useReferenceDataAccessor` turns a Connector patch's `undefined` values into the cleared-field
+declaration (`connectorWirePatch`), and `ModelManager.handleDataUpdate` deletes only
+`CONNECTOR_CLEARABLE_KEYS` (`outletId`; a connector `entityId` clear is still not honoured there).
+The accessor sets `storesReneging` where it can write the model root, but the shared editors also need
+the server's `reneging` capability, which the API grants Lucid only from `_LUCID_RENEGING_SINCE` (a sentinel
+until this package is published; set it in the change recording the publish). Until then a Lucid model
+shows reneging it already has, and offers none.
+Renege-outlet connectors are drawn as plain lines (decision 3). Test: `tests/model/reneging.storage.test.ts`.
+
 ### Debugging Tips
 1. Enable console logging in browser developer tools
 2. Use the test extension mode (`npm start`) for faster iteration

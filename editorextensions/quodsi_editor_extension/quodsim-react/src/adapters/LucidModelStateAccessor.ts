@@ -351,9 +351,15 @@ export function createLucidModelStateAccessor(deps: LucidModelStateAccessorDeps)
   // State (an activity's q_data, a resource's q_resources record) are stored the same way
   // (Tripwires design, step 6), so the Tripwires tab, the State limits and "Follow a State"
   // are offered wherever this accessor can write the model root.
+  // Reneging (an activity's `reneging` and `outlets`, a Seize / Delay with Resource step's
+  // `reneging` inside its stored actions, a connector's `outletId`) is stored on the shapes
+  // (reneging part 2, step 5), so the Reneging tab, the outlets on the Routing tab and the
+  // step section are offered here too. The server's `reneging` capability gates them too (a
+  // sentinel for Lucid until this package is published).
   if (deps.saveModel) {
     accessor.storesEvents = true
     accessor.storesTripwires = true
+    accessor.storesReneging = true
   }
 
   if (deps.flushModel) {

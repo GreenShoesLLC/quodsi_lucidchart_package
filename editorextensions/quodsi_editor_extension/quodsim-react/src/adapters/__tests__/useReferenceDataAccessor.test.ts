@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import type { EditorReferenceData, ISerializedResourceRequirement } from '@quodsi/lucid-shared'
-import { createReferenceDataAccessor, useReferenceDataAccessor } from '../useReferenceDataAccessor'
+import { connectorWirePatch, createReferenceDataAccessor, useReferenceDataAccessor } from '../useReferenceDataAccessor'
 import type { ReferenceDataSource } from '../useReferenceDataAccessor'
 import { MODEL_NOT_LOADED_MESSAGE } from '../pageGuardMessages'
 
@@ -192,6 +192,24 @@ describe('updateShape', () => {
     expect(s.accessor.getSnapshot().saveStatus).toBe('saved')
     s.setReferenceData(base())
     expect(snap(s).connectors.find((c) => c.id === 'c2')!.priority).toBe(2)   // overlay cleared by the next prop
+  })
+
+  it('a connector clear travels as the cleared-field declaration, and overlays as cleared (reneging part 2)', async () => {
+    const updateElement = vi.fn<(id: string, type: string, data: Record<string, unknown>) => Promise<void>>(async () => {})
+    const s = createReferenceDataAccessor(base(), () => ({ updateResourceRequirements: vi.fn(), updateElement }))
+    await s.accessor.updateShape('c2', 'Connector', { outletId: 'out-1' })
+    expect(updateElement).toHaveBeenLastCalledWith('c2', 'Connector', { outletId: 'out-1' })
+    expect((snap(s).connectors.find((c) => c.id === 'c2') as Record<string, unknown>).outletId).toBe('out-1')
+    await s.accessor.updateShape('c2', 'Connector', { outletId: undefined })
+    // JSON would drop `outletId: undefined`; the declaration names it instead.
+    expect(updateElement).toHaveBeenLastCalledWith('c2', 'Connector', { __clearedFields: ['outletId'] })
+    expect((snap(s).connectors.find((c) => c.id === 'c2') as Record<string, unknown>).outletId).toBeUndefined()
+  })
+
+  it('Activity and Generator patches keep their old shape', () => {
+    expect(connectorWirePatch('Activity', { reneging: undefined })).toEqual({ reneging: undefined })
+    expect(connectorWirePatch('Connector', { weight: 2 })).toEqual({ weight: 2 })
+    expect(connectorWirePatch('Connector', { entityId: undefined, weight: 2 })).toEqual({ weight: 2, __clearedFields: ['entityId'] })
   })
 
   it('a source patch with no writer goes to updateElement and overlays the source', async () => {

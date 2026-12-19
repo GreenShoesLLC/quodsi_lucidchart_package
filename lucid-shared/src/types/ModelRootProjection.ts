@@ -175,6 +175,8 @@ export type ModelRootProjection = ModelRootModelFields & {
         weight?: number;
         priority?: number;
         entityId?: string;
+        /** The source activity's renege outlet the connector is in; absent is the normal one. */
+        outletId?: string;
         condition?: unknown;
         actions?: EditorReferenceActionSummary[];
         levers?: unknown[];

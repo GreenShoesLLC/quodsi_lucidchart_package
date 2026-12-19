@@ -157,6 +157,8 @@ export function summarizeConnector(c: any) {
         weight: c.weight,
         priority: c.priority,
         entityId: c.entityId,
+        // The renege outlet the connector is in (reneging part 2): outlet usage counts read it.
+        outletId: c.outletId,
         condition: c.condition,
         actions: ((c.actions || []) as unknown[]).map(summarizeAction),
         levers: (c.levers ?? []) as unknown[],
