@@ -354,7 +354,8 @@ export function createLucidModelStateAccessor(deps: LucidModelStateAccessorDeps)
   // Reneging (an activity's `reneging` and `outlets`, a Seize / Delay with Resource step's
   // `reneging` inside its stored actions, a connector's `outletId`) is stored on the shapes
   // (reneging part 2, step 5), so the Reneging tab, the outlets on the Routing tab and the
-  // step section are offered here too. No server capability gates them.
+  // step section are offered here too. The server's `reneging` capability gates them too (a
+  // sentinel for Lucid until this package is published).
   if (deps.saveModel) {
     accessor.storesEvents = true
     accessor.storesTripwires = true

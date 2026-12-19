@@ -39,7 +39,7 @@ describe("Model editor — Events tab in Lucid", () => {
     expect(createLucidModelStateAccessor({ ...deps, saveModel: vi.fn().mockResolvedValue(undefined) }).storesTripwires).toBe(true);
   });
 
-  it("stores reneging where it can write the model root, with no server capability (reneging part 2, step 5)", () => {
+  it("stores reneging where it can write the model root (reneging part 2, step 5)", () => {
     const deps = {
       save: vi.fn().mockResolvedValue(undefined),
       getModelDefinition: () => ({}),

@@ -304,7 +304,10 @@ carries it, `summarizeConnector` projects it). Connector writes go by ELEMENT_UP
 `useReferenceDataAccessor` turns a Connector patch's `undefined` values into the cleared-field
 declaration (`connectorWirePatch`), and `ModelManager.handleDataUpdate` deletes only
 `CONNECTOR_CLEARABLE_KEYS` (`outletId`; a connector `entityId` clear is still not honoured there).
-The accessor sets `storesReneging` where it can write the model root; no server capability gates it.
+The accessor sets `storesReneging` where it can write the model root, but the shared editors also need
+the server's `reneging` capability, which the API grants Lucid only from `_LUCID_RENEGING_SINCE` (a sentinel
+until this package is published; set it in the change recording the publish). Until then a Lucid model
+shows reneging it already has, and offers none.
 Renege-outlet connectors are drawn as plain lines (decision 3). Test: `tests/model/reneging.storage.test.ts`.
 
 ### Debugging Tips
